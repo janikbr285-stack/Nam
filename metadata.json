@@ -1,0 +1,6 @@
+{
+  "name": "Creator Studio",
+  "description": "Creator Studio – Global Edition: Midnight Pro content creation suite for photo editing, video studio, thumbnail & graphic design, audio studio, templates, local projects, and admin CMS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#08080F" />
+  <title>Creator Studio – Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check-compat.js"></script>
+  <style>
+    /* ================================================================
+       CREATOR STUDIO – ADMIN CONSOLE | MIDNIGHT PRO DESIGN SYSTEM
+       ================================================================ */
+    @font-face { font-family: 'Poppins'; src: url('/fonts/poppins.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: 'Inter'; src: url('/fonts/inter.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+
+    :root {
+      --bg-base: #08080F;
+      --bg-elevated: #11111C;
+      --bg-card: #161625;
+      --bg-glass: rgba(18, 18, 32, 0.85);
+      --border-soft: rgba(148, 163, 184, 0.14);
+      --border-accent: rgba(139, 92, 246, 0.44);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent: #8B5CF6;
+      --accent-2: #A855F7;
+      --grad-primary: linear-gradient(135deg, #7C3AED 0%, #A855F7 55%, #6366F1 100%);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #38BDF8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+    }
+    h1, h2, h3, .font-display { font-family: 'Poppins', sans-serif; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    .top-bar {
+      position: sticky; top: 0; z-index: 90;
+      height: 60px; background: var(--bg-glass);
+      backdrop-filter: blur(16px); border-bottom: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 10px;
+    }
+
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--grad-primary);
+      display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px;
+    }
+
+    .layout { max-width: 1320px; margin: 0 auto; padding: 14px; }
+
+    .auth-gate {
+      max-width: 460px; margin: 40px auto; background: var(--bg-card);
+      border: 1px solid var(--border-accent); border-radius: 20px; padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    .nav-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .nav-strip::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex-shrink: 0; min-height: 40px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid var(--border-soft); background: var(--bg-card);
+      color: var(--text-secondary); font-weight: 600; font-size: 12.5px;
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--grad-primary); border-color: transparent; color: #fff; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-soft);
+      border-radius: 16px; padding: 15px; margin-bottom: 14px;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 760px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-card {
+      background: linear-gradient(145deg, #161628, #10101C);
+      border: 1px solid var(--border-soft); border-radius: 16px; padding: 14px;
+    }
+    .kpi-val { font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .kpi-lbl { font-size: 11.5px; color: var(--text-secondary); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 40px; padding: 0 14px; border-radius: 11px;
+      border: 1px solid transparent; font-weight: 600; font-size: 12.5px; cursor: pointer;
+    }
+    .btn-primary { background: var(--grad-primary); color: #fff; }
+    .btn-secondary { background: #1D1D31; border-color: var(--border-soft); color: var(--text-primary); }
+    .btn-danger { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.4); color: #FCA5A5; }
+    .btn-success { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.4); color: #34D399; }
+    .btn-sm { min-height: 34px; padding: 0 10px; font-size: 11.5px; }
+
+    .input-field {
+      width: 100%; min-height: 40px; padding: 8px 11px; border-radius: 10px;
+      border: 1px solid var(--border-soft); background: #0E0E18; color: var(--text-primary);
+      font-size: 13px; outline: none;
+    }
+    .input-field:focus { border-color: var(--accent); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 680px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 780px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .panel-section { display: none; }
+    .panel-section.active { display: block; }
+
+    .row-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px; border-radius: 12px; background: #11111D; border: 1px solid var(--border-soft);
+      margin-bottom: 8px; flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px;
+      font-size: 10.5px; font-weight: 700;
+    }
+    .pill-green { background: rgba(16,185,129,0.18); color: #34D399; }
+    .pill-red { background: rgba(239,68,68,0.18); color: #FCA5A5; }
+    .pill-purple { background: rgba(168,85,247,0.22); color: #D8B4FE; }
+    .pill-amber { background: rgba(245,158,11,0.18); color: #FBBF24; }
+
+    .banner {
+      padding: 11px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 12.5px;
+      background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35);
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .banner-blue { background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.35); }
+
+    .toast-stack {
+      position: fixed; top: 70px; right: 14px; z-index: 400; display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      padding: 10px 14px; border-radius: 12px; background: #18182A; border: 1px solid var(--border-accent);
+      font-size: 12.5px; box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+
+    .tpl-preview-img {
+      width: 84px; height: 54px; border-radius: 8px; object-fit: cover; background: #1D1D31; flex-shrink: 0;
+    }
+
+    pre.rules-code {
+      background: #0B0B14; border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 12px; overflow-x: auto; font-size: 11.5px; color: #C4B5FD; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand-row">
+      <div class="brand-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <div>
+        <div class="font-display" style="font-weight:700;font-size:15px">Creator Studio Admin</div>
+        <div id="adminModeSubtitle" style="font-size:11px;color:var(--text-secondary)">Checking Firebase Auth…</div>
+      </div>
+    </div>
+    <div class="flex-row">
+      <button class="btn btn-secondary btn-sm" onclick="AdminApp.openUserApp()"><i class="fa-solid fa-arrow-left"></i> User Studio</button>
+      <button class="btn btn-danger btn-sm" id="btnAdminLogout" style="display:none" onclick="AdminApp.logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </div>
+  </header>
+
+  <div class="toast-stack" id="adminToastStack"></div>
+
+  <!-- FEATURE 151: ADMIN LOGIN GATE -->
+  <section id="adminLoginGate" class="layout">
+    <div class="auth-gate">
+      <h2 style="font-size:19px;margin-bottom:6px"><i class="fa-solid fa-lock" style="color:#A855F7;margin-right:6px"></i>Admin Authentication</h2>
+      <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px">
+        Production admin access requires Firebase Authentication + verified Admin UID in <code>admins/{uid}</code> enforced by Firebase Realtime Database Security Rules. No plain-text passwords or private keys are stored in HTML.
+      </p>
+      <div id="adminFbStatusBanner" class="banner"></div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+        <input type="email" id="adminEmail" class="input-field" placeholder="Admin Firebase Email" />
+        <input type="password" id="adminPass" class="input-field" placeholder="Admin Password" />
+        <button class="btn btn-primary" onclick="AdminApp.loginFirebase()"><i class="fa-solid fa-right-to-bracket"></i> Sign In with Firebase Admin Auth</button>
+      </div>
+      <div class="flex-row" style="justify-content:space-between;border-top:1px solid var(--border-soft);padding-top:12px">
+        <button class="btn btn-secondary btn-sm" onclick="AdminApp.enterLocalPreview()"><i class="fa-solid fa-flask"></i> Local Device CMS Preview</button>
+        <button class="btn btn-secondary btn-sm" onclick="AdminApp.openUserApp()">Back to User App</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN ADMIN CONSOLE (FEATURES 152–170) -->
+  <main id="adminConsoleMain" class="layout" style="display:none">
+    <div id="adminPreviewWarning" class="banner" style="display:none">
+      <i class="fa-solid fa-triangle-exclamation" style="color:#F59E0B"></i>
+      <div><strong>Local Device Preview Mode:</strong> Changes save to this device's shared CMS storage so you can immediately verify template loading &amp; announcements inside <code>index.html</code>. Configure Firebase Auth + Realtime Database + Security Rules for production multi-user security.</div>
+    </div>
+
+    <div class="nav-strip" id="adminNavStrip">
+      <button class="tab-btn active" data-sec="dashboard" onclick="AdminApp.switchSec('dashboard')"><i class="fa-solid fa-chart-line"></i> Dashboard &amp; Stats</button>
+      <button class="tab-btn" data-sec="templates" onclick="AdminApp.switchSec('templates')"><i class="fa-solid fa-layer-group"></i> Templates &amp; Categories</button>
+      <button class="tab-btn" data-sec="assets" onclick="AdminApp.switchSec('assets')"><i class="fa-solid fa-shapes"></i> Fonts, Stickers &amp; BGs</button>
+      <button class="tab-btn" data-sec="users" onclick="AdminApp.switchSec('users')"><i class="fa-solid fa-users"></i> Users &amp; Blocking</button>
+      <button class="tab-btn" data-sec="monetization" onclick="AdminApp.switchSec('monetization')"><i class="fa-solid fa-crown"></i> Premium, Plans, Promos &amp; Ads</button>
+      <button class="tab-btn" data-sec="comms" onclick="AdminApp.switchSec('comms')"><i class="fa-solid fa-bullhorn"></i> Announcements, Featured &amp; Reports</button>
+      <button class="tab-btn" data-sec="settings" onclick="AdminApp.switchSec('settings')"><i class="fa-solid fa-gear"></i> App Settings &amp; Security Rules</button>
+    </div>
+
+    <!-- 152, 167, 168: DASHBOARD, USER STATS & REVENUE STATS -->
+    <section id="sec-dashboard" class="panel-section active">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-lbl">Total Registered Users</div><div class="kpi-val" id="kpiUsers">0</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Published Templates</div><div class="kpi-val" id="kpiTemplates">0</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Open User Reports</div><div class="kpi-val" id="kpiReports">0</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Configured Plans / Revenue</div><div class="kpi-val" id="kpiRevenue">$0</div></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px"><i class="fa-solid fa-chart-column" style="color:#A855F7;margin-right:6px"></i>Real-Time Content &amp; Revenue Overview (Features 167–168)</h3>
+        <canvas id="adminStatsCanvas" width="900" height="220" style="width:100%;height:200px;background:#0C0C16;border-radius:12px;display:block"></canvas>
+      </div>
+    </section>
+
+    <!-- 155, 156: TEMPLATES (DIRECT IMAGE URL) & TEMPLATE CATEGORIES -->
+    <section id="sec-templates" class="panel-section">
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px"><i class="fa-solid fa-plus-circle" style="color:#A855F7;margin-right:6px"></i>Add / Edit Template via Direct Image URL (No Firebase Storage)</h3>
+        <input type="hidden" id="tplEditId" />
+        <div class="grid-2" style="margin-bottom:10px">
+          <input type="text" id="tplName" class="input-field" placeholder="Template Name (e.g. Esports Thumbnail)" />
+          <select id="tplCategory" class="input-field"></select>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px">
+          <input type="url" id="tplImageUrl" class="input-field" placeholder="Direct External Image URL (https://...)" oninput="AdminApp.previewTplUrl()" />
+          <input type="text" id="tplDesc" class="input-field" placeholder="Short template description" />
+        </div>
+        <div class="grid-3" style="margin-bottom:10px">
+          <select id="tplTier" class="input-field">
+            <option value="free">Free Template</option>
+            <option value="premium">Premium Template</option>
+          </select>
+          <select id="tplPublished" class="input-field">
+            <option value="true">Published (Visible in User Panel)</option>
+            <option value="false">Unpublished (Draft)</option>
+          </select>
+          <div class="flex-row">
+            <img id="tplLivePreview" class="tpl-preview-img" alt="Preview" onerror="this.style.opacity=0.25" />
+            <span id="tplUrlHint" style="font-size:11px;color:var(--text-secondary)">Enter HTTPS image URL</span>
+          </div>
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-primary btn-sm" onclick="AdminApp.saveTemplate()"><i class="fa-solid fa-floppy-disk"></i> Save Template</button>
+          <button class="btn btn-secondary btn-sm" onclick="AdminApp.resetTplForm()">Clear Form</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">Template Categories (Feature 156)</h3>
+        <div class="flex-row" style="margin-bottom:10px">
+          <input type="text" id="newCatInput" class="input-field" style="flex:1" placeholder="New Category Name (e.g. Podcast, Vlog)" />
+          <button class="btn btn-primary btn-sm" onclick="AdminApp.addCategory()">Add Category</button>
+        </div>
+        <div id="adminCategoriesList" class="flex-row"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">Managed Templates</h3>
+        <div id="adminTemplatesList"></div>
+      </div>
+    </section>
+
+    <!-- 157, 158, 159: FONTS, STICKERS, BACKGROUNDS -->
+    <section id="sec-assets" class="panel-section">
+      <div class="grid-3">
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:8px">Fonts (157)</h3>
+          <div class="flex-row" style="margin-bottom:8px">
+            <input type="text" id="newFontName" class="input-field" style="flex:1" placeholder="Font name" />
+            <button class="btn btn-primary btn-sm" onclick="AdminApp.addAsset('fonts','newFontName')">Add</button>
+          </div>
+          <div id="adminFontsList"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:8px">Stickers (158)</h3>
+          <div class="flex-row" style="margin-bottom:8px">
+            <input type="text" id="newStickerVal" class="input-field" style="flex:1" placeholder="Emoji or URL" />
+            <button class="btn btn-primary btn-sm" onclick="AdminApp.addAsset('stickers','newStickerVal')">Add</button>
+          </div>
+          <div id="adminStickersList"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:8px">Backgrounds (159)</h3>
+          <div class="flex-row" style="margin-bottom:8px">
+            <input type="text" id="newBgVal" class="input-field" style="flex:1" placeholder="Name or Image URL" />
+            <button class="btn btn-primary btn-sm" onclick="AdminApp.addAsset('backgrounds','newBgVal')">Add</button>
+          </div>
+          <div id="adminBgsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 153, 154: USER MANAGEMENT & BLOCK/UNBLOCK -->
+    <section id="sec-users" class="panel-section">
+      <div class="card">
+        <div class="flex-row" style="justify-content:space-between;margin-bottom:10px">
+          <h3 style="font-size:15px">User Directory &amp; Access Control (Features 153–154)</h3>
+          <button class="btn btn-secondary btn-sm" onclick="AdminApp.addTestUserRecord()">+ Register Local Test User</button>
+        </div>
+        <div id="adminUsersList"></div>
+      </div>
+    </section>
+
+    <!-- 160, 161, 162, 163, 164: PREMIUM, PLANS, AI CREDITS, ADS, PROMO CODES -->
+    <section id="sec-monetization" class="panel-section">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:8px">Subscription Plans &amp; Premium Content (160–161)</h3>
+          <div class="grid-2" style="margin-bottom:8px">
+            <input type="text" id="planName" class="input-field" placeholder="Plan Name (e.g. Pro Monthly)" />
+            <input type="number" id="planPrice" class="input-field" placeholder="Price USD" />
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-bottom:10px" onclick="AdminApp.addPlan()">Add Plan</button>
+          <div id="adminPlansList"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:8px">Promo Codes (164) &amp; Ads Config (163)</h3>
+          <div class="grid-2" style="margin-bottom:8px">
+            <input type="text" id="promoCode" class="input-field" placeholder="Code (e.g. CREATOR25)" />
+            <input type="number" id="promoDiscount" class="input-field" placeholder="% Off" />
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-bottom:10px" onclick="AdminApp.addPromo()">Add Promo Code</button>
+          <div id="adminPromosList"></div>
+          <div style="border-top:1px solid var(--border-soft);padding-top:10px;margin-top:10px">
+            <label class="flex-row" style="font-size:12.5px">
+              <input type="checkbox" id="adsEnabledToggle" onchange="AdminApp.saveSettings()" /> Enable Advertisement Slots Config
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:8px">AI Credits Policy Configuration (Feature 162)</h3>
+        <div class="banner" style="margin-bottom:10px">
+          <i class="fa-solid fa-ban" style="color:#F59E0B"></i>
+          <div><strong>Free AI Policy Enforced:</strong> Live AI endpoints are disabled in this edition. Setting credit quotas below prepares your Realtime Database schema for future secure backend AI integration without triggering any paid API calls today.</div>
+        </div>
+        <div class="grid-2">
+          <input type="number" id="aiDefaultCredits" class="input-field" placeholder="Future default monthly credits (e.g. 0)" value="0" />
+          <button class="btn btn-secondary btn-sm" onclick="AdminApp.saveSettings()">Save AI Credits Schema</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 165, 166, 169: ANNOUNCEMENTS, FEATURED CONTENT, REPORTS -->
+    <section id="sec-comms" class="panel-section">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:8px">App Announcements (165 — Live in User Panel)</h3>
+          <div class="flex-row" style="margin-bottom:8px">
+            <input type="text" id="announceInput" class="input-field" style="flex:1" placeholder="Broadcast banner message to User Panel…" />
+            <button class="btn btn-primary btn-sm" onclick="AdminApp.addAnnouncement()">Publish</button>
+          </div>
+          <div id="adminAnnouncementsList"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:8px">Featured Content Spotlight (166)</h3>
+          <div class="flex-row" style="margin-bottom:8px">
+            <input type="text" id="featuredTitleInput" class="input-field" style="flex:1" placeholder="Featured Template or Pack Title" />
+            <button class="btn btn-primary btn-sm" onclick="AdminApp.addFeatured()">Add Featured</button>
+          </div>
+          <div id="adminFeaturedList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:8px">User Issue Reports (Feature 169)</h3>
+        <div id="adminReportsList"></div>
+      </div>
+    </section>
+
+    <!-- 170: APP SETTINGS & FIREBASE SECURITY RULES -->
+    <section id="sec-settings" class="panel-section">
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">Application Settings (Feature 170)</h3>
+        <div class="grid-2" style="margin-bottom:10px">
+          <input type="text" id="setAppName" class="input-field" placeholder="Platform Display Name" value="Creator Studio – Global Edition" />
+          <input type="text" id="setSupportEmail" class="input-field" placeholder="Support Contact Email" value="support@example.com" />
+        </div>
+        <div class="flex-row" style="margin-bottom:10px">
+          <label class="flex-row"><input type="checkbox" id="setMaintenance" /> Maintenance Banner Mode</label>
+          <button class="btn btn-primary btn-sm" onclick="AdminApp.saveSettings()">Save Settings</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-row" style="justify-content:space-between;margin-bottom:8px">
+          <h3 style="font-size:15px">Production Firebase Realtime Database Security Rules</h3>
+          <button class="btn btn-secondary btn-sm" onclick="AdminApp.copyRules()"><i class="fa-solid fa-copy"></i> Copy JSON Rules</button>
+        </div>
+        <pre class="rules-code" id="firebaseRulesPre">{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": false
+      }
+    },
+    "users": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() == true",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('admins').child(auth.uid).val() == true)",
+        ".write": "auth != null && (auth.uid == $uid || root.child('admins').child(auth.uid).val() == true)",
+        "role": {
+          ".validate": "newData.val() == 'user' || root.child('admins').child(auth.uid).val() == true"
+        },
+        "blocked": {
+          ".write": "auth != null && root.child('admins').child(auth.uid).val() == true"
+        }
+      }
+    },
+    "templates": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() == true"
+    },
+    "categories": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() == true"
+    },
+    "fonts": { ".read": true, ".write": "auth != null && root.child('admins').child(auth.uid).val() == true" },
+    "stickers": { ".read": true, ".write": "auth != null && root.child('admins').child(auth.uid).val() == true" },
+    "backgrounds": { ".read": true, ".write": "auth != null && root.child('admins').child(auth.uid).val() == true" },
+    "plans": { ".read": true, ".write": "auth != null && root.child('admins').child(auth.uid).val() == true" },
+    "promos": { ".read": "auth != null", ".write": "auth != null && root.child('admins').child(auth.uid).val() == true" },
+    "announcements": { ".read": true, ".write": "auth != null && root.child('admins').child(auth.uid).val() == true" },
+    "featured": { ".read": true, ".write": "auth != null && root.child('admins').child(auth.uid).val() == true" },
+    "reports": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() == true",
+      "$reportId": {
+        ".write": "auth != null && (!data.exists() || root.child('admins').child(auth.uid).val() == true)"
+      }
+    },
+    "settings": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() == true"
+    }
+  }
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  'use strict';
+  /* ============================================================================
+     ADMIN CONSOLE | FIREBASE CONFIG (PLACEHOLDER — MATCHES INDEX.HTML)
+     ============================================================================ */
+  const DEFAULT_FIREBASE_CONFIG = {
+    apiKey: "YOUR_FIREBASE_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID",
+    appCheckSiteKey: ""
+  };
+
+  const AdminApp = {
+    firebaseReady: false,
+    liveMode: false,
+    auth: null,
+    db: null,
+    data: {
+      categories: ['Trending', 'Gaming', 'Business', 'Social Media'],
+      templates: [],
+      fonts: ['Poppins', 'Inter', 'Georgia', 'Impact'],
+      stickers: ['🔥', '⚡', '👑', '🎬', '💎'],
+      backgrounds: ['Midnight Violet', 'Cyber Cyan', 'Obsidian Minimal'],
+      users: [],
+      plans: [
+        { id:'plan_free', name:'Creator Free', price:0, active:true },
+        { id:'plan_pro', name:'Studio Pro (Schema Ready)', price:9, active:true }
+      ],
+      promos: [],
+      announcements: [],
+      featured: [],
+      reports: [],
+      settings: { appName:'Creator Studio – Global Edition', supportEmail:'support@example.com', maintenance:false, adsEnabled:false, aiDefaultCredits:0 }
+    },
+
+    esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    },
+
+    toast(msg) {
+      const box = document.getElementById('adminToastStack');
+      const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg;
+      box.appendChild(d);
+      setTimeout(() => d.remove(), 3000);
+    },
+
+    getConfig() {
+      try { const s = localStorage.getItem('cs_firebase_config'); if (s) return JSON.parse(s); } catch {}
+      return DEFAULT_FIREBASE_CONFIG;
+    },
+
+    isPlaceholder(cfg) {
+      return !cfg || !cfg.apiKey || cfg.apiKey.includes('YOUR_') || !cfg.databaseURL || cfg.databaseURL.includes('YOUR_');
+    },
+
+    init() {
+      const cfg = this.getConfig();
+      const banner = document.getElementById('adminFbStatusBanner');
+      if (this.isPlaceholder(cfg) || typeof firebase === 'undefined') {
+        this.firebaseReady = false;
+        document.getElementById('adminModeSubtitle').textContent = 'Firebase Placeholder • Local CMS Preview Ready';
+        banner.innerHTML = `<i class="fa-solid fa-circle-info" style="color:#F59E0B"></i><div>Firebase config is using placeholder values. Configure Firebase in the User App (Account &rarr; Firebase Configuration) to enable live Admin UID Auth, or click <strong>Local Device CMS Preview</strong> below.</div>`;
+        return;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        if (cfg.appCheckSiteKey && firebase.appCheck) firebase.appCheck().activate(cfg.appCheckSiteKey, true);
+        this.auth = firebase.auth();
+        this.db = firebase.database();
+        this.firebaseReady = true;
+        document.getElementById('adminModeSubtitle').textContent = 'Firebase Auth Ready';
+        banner.className = 'banner banner-blue';
+        banner.innerHTML = `<i class="fa-solid fa-shield-check" style="color:#38BDF8"></i><div>Firebase Connected. Sign in with an account whose UID exists as <code>true</code> under <code>/admins/{uid}</code> in Realtime Database.</div>`;
+
+        this.auth.onAuthStateChanged(async user => {
+          if (!user) return;
+          try {
+            const snap = await this.db.ref('admins/' + user.uid).once('value');
+            if (snap.val() === true) {
+              this.liveMode = true;
+              this.unlockConsole('Firebase Live Admin: ' + (user.email || user.uid), false);
+              this.bindFirebaseListeners();
+            } else {
+              await this.auth.signOut();
+              this.toast('Access denied: UID is not authorized in /admins/{uid}.');
+            }
+          } catch (e) {
+            this.toast('Admin role verification failed: ' + e.message);
+          }
+        });
+      } catch (err) {
+        this.toast('Firebase init error: ' + err.message);
+      }
+    },
+
+    async loginFirebase() {
+      if (!this.firebaseReady) return this.toast('Configure Firebase credentials first, or use Local Device CMS Preview.');
+      const email = document.getElementById('adminEmail').value.trim();
+      const pass = document.getElementById('adminPass').value;
+      if (!email || !pass) return this.toast('Enter admin email and password.');
+      try {
+        await this.auth.signInWithEmailAndPassword(email, pass);
+      } catch (e) {
+        this.toast('Auth error: ' + e.message);
+      }
+    },
+
+    enterLocalPreview() {
+      this.liveMode = false;
+      this.loadLocalCms();
+      this.unlockConsole('Local Device CMS Preview (Syncs with index.html on this device)', true);
+      this.renderAll();
+    },
+
+    unlockConsole(subtitle, isLocalPreview) {
+      document.getElementById('adminLoginGate').style.display = 'none';
+      document.getElementById('adminConsoleMain').style.display = 'block';
+      document.getElementById('btnAdminLogout').style.display = 'inline-flex';
+      document.getElementById('adminModeSubtitle').textContent = subtitle;
+      document.getElementById('adminPreviewWarning').style.display = isLocalPreview ? 'flex' : 'none';
+    },
+
+    async logout() {
+      if (this.auth && this.auth.currentUser) await this.auth.signOut();
+      document.getElementById('adminConsoleMain').style.display = 'none';
+      document.getElementById('adminLoginGate').style.display = 'block';
+      document.getElementById('btnAdminLogout').style.display = 'none';
+      this.toast('Signed out of Admin Console.');
+    },
+
+    openUserApp() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.openPanel === 'function') {
+        window.AndroidBridge.openPanel('user');
+      } else {
+        window.location.href = 'index.html';
+      }
+    },
+
+    switchSec(id) {
+      document.querySelectorAll('#adminNavStrip .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sec === id));
+      document.querySelectorAll('.panel-section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + id));
+      if (id === 'dashboard') this.drawChart();
+    },
+
+    loadLocalCms() {
+      try {
+        const raw = localStorage.getItem('cs_admin_shared_cms');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          this.data = { ...this.data, ...parsed, settings: { ...this.data.settings, ...(parsed.settings || {}) } };
+        }
+      } catch {}
+    },
+
+    persistCms() {
+      localStorage.setItem('cs_admin_shared_cms', JSON.stringify(this.data));
+      if (this.liveMode && this.db) {
+        const toObj = arr => Object.fromEntries((arr || []).map((v, i) => [v.id || ('item_' + i), v]));
+        this.db.ref('/').update({
+          categories: this.data.categories,
+          templates: toObj(this.data.templates),
+          fonts: this.data.fonts,
+          stickers: this.data.stickers,
+          backgrounds: this.data.backgrounds,
+          plans: toObj(this.data.plans),
+          promos: toObj(this.data.promos),
+          announcements: toObj(this.data.announcements),
+          featured: toObj(this.data.featured),
+          settings: this.data.settings
+        }).catch(e => this.toast('Firebase write error: ' + e.message));
+      }
+    },
+
+    bindFirebaseListeners() {
+      const watch = (path, transform) => {
+        this.db.ref(path).on('value', snap => {
+          const v = snap.val();
+          if (v !== null) transform(v);
+          this.renderAll();
+        });
+      };
+      watch('templates', v => this.data.templates = Object.entries(v).map(([id, o]) => ({ id, ...o })));
+      watch('users', v => this.data.users = Object.entries(v).map(([id, o]) => ({ id, ...o })));
+      watch('reports', v => this.data.reports = Object.entries(v).map(([id, o]) => ({ id, ...o })));
+      watch('announcements', v => this.data.announcements = Object.entries(v).map(([id, o]) => ({ id, ...o })));
+      watch('plans', v => this.data.plans = Object.entries(v).map(([id, o]) => ({ id, ...o })));
+      watch('promos', v => this.data.promos = Object.entries(v).map(([id, o]) => ({ id, ...o })));
+      watch('featured', v => this.data.featured = Object.entries(v).map(([id, o]) => ({ id, ...o })));
+      watch('categories', v => { if (Array.isArray(v)) this.data.categories = v; });
+      watch('settings', v => this.data.settings = { ...this.data.settings, ...v });
+    },
+
+    previewTplUrl() {
+      const url = document.getElementById('tplImageUrl').value.trim();
+      const img = document.getElementById('tplLivePreview');
+      const hint = document.getElementById('tplUrlHint');
+      try {
+        const u = new URL(url);
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error();
+        img.style.opacity = 1;
+        img.src = url;
+        hint.textContent = 'Valid direct image URL';
+      } catch {
+        img.removeAttribute('src');
+        hint.textContent = 'Enter a valid https:// image URL';
+      }
+    },
+
+    saveTemplate() {
+      const id = document.getElementById('tplEditId').value || ('tpl_adm_' + Date.now());
+      const name = document.getElementById('tplName').value.trim();
+      const category = document.getElementById('tplCategory').value;
+      const imageUrl = document.getElementById('tplImageUrl').value.trim();
+      const desc = document.getElementById('tplDesc').value.trim();
+      const tier = document.getElementById('tplTier').value;
+      const published = document.getElementById('tplPublished').value === 'true';
+
+      if (!name) return this.toast('Template name is required.');
+      if (imageUrl) {
+        try {
+          const u = new URL(imageUrl);
+          if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error();
+        } catch { return this.toast('Invalid direct image URL. Must start with https://'); }
+      }
+
+      const item = { id, name, category, imageUrl, desc, tier, published, w:1280, h:720, updatedAt:Date.now() };
+      const idx = this.data.templates.findIndex(t => t.id === id);
+      if (idx >= 0) this.data.templates[idx] = item; else this.data.templates.unshift(item);
+      this.persistCms();
+      this.resetTplForm();
+      this.renderAll();
+      this.toast('Template saved & synced with User Panel!');
+    },
+
+    editTemplate(id) {
+      const t = this.data.templates.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('tplEditId').value = t.id;
+      document.getElementById('tplName').value = t.name;
+      document.getElementById('tplCategory').value = t.category;
+      document.getElementById('tplImageUrl').value = t.imageUrl || '';
+      document.getElementById('tplDesc').value = t.desc || '';
+      document.getElementById('tplTier').value = t.tier || 'free';
+      document.getElementById('tplPublished').value = String(t.published !== false);
+      this.previewTplUrl();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    deleteTemplate(id) {
+      this.data.templates = this.data.templates.filter(t => t.id !== id);
+      this.persistCms(); this.renderAll();
+      this.toast('Template deleted.');
+    },
+
+    resetTplForm() {
+      ['tplEditId','tplName','tplImageUrl','tplDesc'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('tplLivePreview').removeAttribute('src');
+    },
+
+    addCategory() {
+      const val = document.getElementById('newCatInput').value.trim();
+      if (!val || this.data.categories.includes(val)) return;
+      this.data.categories.push(val);
+      document.getElementById('newCatInput').value = '';
+      this.persistCms(); this.renderAll();
+      this.toast('Category added.');
+    },
+
+    removeCategory(cat) {
+      this.data.categories = this.data.categories.filter(c => c !== cat);
+      this.persistCms(); this.renderAll();
+    },
+
+    addAsset(key, inputId) {
+      const val = document.getElementById(inputId).value.trim();
+      if (!val) return;
+      this.data[key].push(val);
+      document.getElementById(inputId).value = '';
+      this.persistCms(); this.renderAll();
+      this.toast('Asset added.');
+    },
+
+    removeAsset(key, idx) {
+      this.data[key].splice(idx, 1);
+      this.persistCms(); this.renderAll();
+    },
+
+    addTestUserRecord() {
+      const id = 'usr_' + Date.now();
+      this.data.users.unshift({ id, displayName:'Creator ' + (this.data.users.length + 1), email:`creator${this.data.users.length+1}@example.com`, role:'user', blocked:false });
+      this.persistCms(); this.renderAll();
+    },
+
+    toggleBlockUser(id) {
+      const u = this.data.users.find(x => x.id === id);
+      if (!u) return;
+      u.blocked = !u.blocked;
+      if (this.liveMode && this.db) this.db.ref(`users/${id}/blocked`).set(u.blocked).catch(()=>{});
+      this.persistCms(); this.renderAll();
+      this.toast(u.blocked ? 'User blocked.' : 'User unblocked.');
+    },
+
+    addPlan() {
+      const name = document.getElementById('planName').value.trim();
+      const price = Number(document.getElementById('planPrice').value) || 0;
+      if (!name) return;
+      this.data.plans.push({ id:'plan_'+Date.now(), name, price, active:true });
+      document.getElementById('planName').value = ''; document.getElementById('planPrice').value = '';
+      this.persistCms(); this.renderAll();
+    },
+
+    deletePlan(id) {
+      this.data.plans = this.data.plans.filter(p => p.id !== id);
+      this.persistCms(); this.renderAll();
+    },
+
+    addPromo() {
+      const code = document.getElementById('promoCode').value.trim().toUpperCase();
+      const discount = Math.min(100, Math.max(1, Number(document.getElementById('promoDiscount').value) || 10));
+      if (!code) return;
+      this.data.promos.push({ id:'promo_'+Date.now(), code, discount, active:true });
+      document.getElementById('promoCode').value = ''; document.getElementById('promoDiscount').value = '';
+      this.persistCms(); this.renderAll();
+    },
+
+    deletePromo(id) {
+      this.data.promos = this.data.promos.filter(p => p.id !== id);
+      this.persistCms(); this.renderAll();
+    },
+
+    addAnnouncement() {
+      const message = document.getElementById('announceInput').value.trim();
+      if (!message) return;
+      this.data.announcements.forEach(a => a.active = false);
+      this.data.announcements.unshift({ id:'ann_'+Date.now(), message, active:true, createdAt:Date.now() });
+      document.getElementById('announceInput').value = '';
+      this.persistCms(); this.renderAll();
+      this.toast('Announcement published to User Panel!');
+    },
+
+    deleteAnnouncement(id) {
+      this.data.announcements = this.data.announcements.filter(a => a.id !== id);
+      this.persistCms(); this.renderAll();
+    },
+
+    addFeatured() {
+      const title = document.getElementById('featuredTitleInput').value.trim();
+      if (!title) return;
+      this.data.featured.unshift({ id:'feat_'+Date.now(), title });
+      document.getElementById('featuredTitleInput').value = '';
+      this.persistCms(); this.renderAll();
+    },
+
+    deleteFeatured(id) {
+      this.data.featured = this.data.featured.filter(f => f.id !== id);
+      this.persistCms(); this.renderAll();
+    },
+
+    resolveReport(id) {
+      const r = this.data.reports.find(x => x.id === id);
+      if (!r) return;
+      r.status = r.status === 'resolved' ? 'open' : 'resolved';
+      if (this.liveMode && this.db) this.db.ref(`reports/${id}/status`).set(r.status).catch(()=>{});
+      this.persistCms(); this.renderAll();
+    },
+
+    saveSettings() {
+      this.data.settings = {
+        appName: document.getElementById('setAppName').value.trim() || 'Creator Studio – Global Edition',
+        supportEmail: document.getElementById('setSupportEmail').value.trim(),
+        maintenance: document.getElementById('setMaintenance').checked,
+        adsEnabled: document.getElementById('adsEnabledToggle').checked,
+        aiDefaultCredits: Number(document.getElementById('aiDefaultCredits').value) || 0
+      };
+      this.persistCms();
+      this.toast('Application settings saved.');
+    },
+
+    async copyRules() {
+      const txt = document.getElementById('firebaseRulesPre').textContent;
+      try { await navigator.clipboard.writeText(txt); this.toast('Security Rules copied!'); }
+      catch { this.toast('Select rules text to copy.'); }
+    },
+
+    drawChart() {
+      const c = document.getElementById('adminStatsCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0C0C16'; ctx.fillRect(0, 0, c.width, c.height);
+      const metrics = [
+        { lbl:'Users', val: this.data.users.length, col:'#38BDF8' },
+        { lbl:'Templates', val: this.data.templates.length, col:'#A855F7' },
+        { lbl:'Categories', val: this.data.categories.length, col:'#8B5CF6' },
+        { lbl:'Plans', val: this.data.plans.length, col:'#10B981' },
+        { lbl:'Promos', val: this.data.promos.length, col:'#F59E0B' },
+        { lbl:'Reports', val: this.data.reports.length, col:'#EF4444' }
+      ];
+      const maxVal = Math.max(5, ...metrics.map(m => m.val));
+      const bw = 72, gap = (c.width - metrics.length * bw) / (metrics.length + 1);
+      metrics.forEach((m, i) => {
+        const x = gap + i * (bw + gap);
+        const h = Math.max(8, (m.val / maxVal) * 140);
+        const y = 175 - h;
+        ctx.fillStyle = m.col;
+        ctx.fillRect(x, y, bw, h);
+        ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 14px Poppins, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(String(m.val), x + bw/2, y - 8);
+        ctx.fillStyle = '#94A3B8'; ctx.font = '500 12px Inter, sans-serif';
+        ctx.fillText(m.lbl, x + bw/2, 200);
+      });
+    },
+
+    renderAll() {
+      // KPIs
+      document.getElementById('kpiUsers').textContent = this.data.users.length;
+      document.getElementById('kpiTemplates').textContent = this.data.templates.filter(t => t.published !== false).length;
+      document.getElementById('kpiReports').textContent = this.data.reports.filter(r => r.status !== 'resolved').length;
+      const planSum = this.data.plans.reduce((a, p) => a + (Number(p.price) || 0), 0);
+      document.getElementById('kpiRevenue').textContent = '$' + planSum + '/mo catalog';
+      this.drawChart();
+
+      // Category select & chips
+      document.getElementById('tplCategory').innerHTML = this.data.categories.map(c => `<option value="${this.esc(c)}">${this.esc(c)}</option>`).join('');
+      document.getElementById('adminCategoriesList').innerHTML = this.data.categories.map(c => `
+        <span class="pill pill-purple" style="gap:6px;padding:6px 10px">${this.esc(c)} <button style="background:none;border:none;cursor:pointer;color:inherit" onclick="AdminApp.removeCategory('${this.esc(c)}')">&times;</button></span>
+      `).join('');
+
+      // Templates list
+      document.getElementById('adminTemplatesList').innerHTML = this.data.templates.length
+        ? this.data.templates.map(t => `
+          <div class="row-item">
+            <div class="flex-row">
+              <img class="tpl-preview-img" src="${this.esc(t.imageUrl || '')}" alt="tpl" onerror="this.style.opacity=0.25" />
+              <div>
+                <div style="font-weight:700">${this.esc(t.name)} <span class="pill ${t.tier==='premium'?'pill-purple':'pill-green'}">${(t.tier||'free').toUpperCase()}</span> <span class="pill ${t.published!==false?'pill-green':'pill-amber'}">${t.published!==false?'PUBLISHED':'DRAFT'}</span></div>
+                <div style="font-size:11.5px;color:var(--text-secondary)">${this.esc(t.category)} • ${this.esc(t.desc || t.imageUrl || 'No external URL')}</div>
+              </div>
+            </div>
+            <div class="flex-row">
+              <button class="btn btn-secondary btn-sm" onclick="AdminApp.editTemplate('${t.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="AdminApp.deleteTemplate('${t.id}')">Delete</button>
+            </div>
+          </div>
+        `).join('')
+        : '<div style="color:var(--text-secondary);font-size:12.5px">No admin-added templates yet. Add one above using a direct HTTPS image URL.</div>';
+
+      // Assets
+      const renderAssetList = (arr, key, elId) => {
+        document.getElementById(elId).innerHTML = arr.map((v, i) => `
+          <div class="row-item" style="padding:7px 10px">
+            <span style="font-size:12.5px;word-break:break-all">${this.esc(v)}</span>
+            <button class="btn btn-danger btn-sm" onclick="AdminApp.removeAsset('${key}',${i})">&times;</button>
+          </div>
+        `).join('');
+      };
+      renderAssetList(this.data.fonts, 'fonts', 'adminFontsList');
+      renderAssetList(this.data.stickers, 'stickers', 'adminStickersList');
+      renderAssetList(this.data.backgrounds, 'backgrounds', 'adminBgsList');
+
+      // Users
+      document.getElementById('adminUsersList').innerHTML = this.data.users.length
+        ? this.data.users.map(u => `
+          <div class="row-item">
+            <div>
+              <div style="font-weight:600">${this.esc(u.displayName || 'Creator')} <span class="pill ${u.blocked?'pill-red':'pill-green'}">${u.blocked?'BLOCKED':'ACTIVE'}</span></div>
+              <div style="font-size:11.5px;color:var(--text-secondary)">${this.esc(u.email || u.id)}</div>
+            </div>
+            <button class="btn ${u.blocked?'btn-success':'btn-danger'} btn-sm" onclick="AdminApp.toggleBlockUser('${u.id}')">${u.blocked?'Unblock':'Block'}</button>
+          </div>
+        `).join('')
+        : '<div style="color:var(--text-secondary);font-size:12.5px">No registered Firebase users found yet.</div>';
+
+      // Plans & Promos
+      document.getElementById('adminPlansList').innerHTML = this.data.plans.map(p => `
+        <div class="row-item"><span><strong>${this.esc(p.name)}</strong> — $${p.price}/mo</span><button class="btn btn-danger btn-sm" onclick="AdminApp.deletePlan('${p.id}')">&times;</button></div>
+      `).join('');
+      document.getElementById('adminPromosList').innerHTML = this.data.promos.map(p => `
+        <div class="row-item"><span><code>${this.esc(p.code)}</code> — ${p.discount}% OFF</span><button class="btn btn-danger btn-sm" onclick="AdminApp.deletePromo('${p.id}')">&times;</button></div>
+      `).join('');
+
+      // Announcements, Featured, Reports
+      document.getElementById('adminAnnouncementsList').innerHTML = this.data.announcements.map(a => `
+        <div class="row-item"><span>${a.active?'<span class="pill pill-green">LIVE</span> ':''}${this.esc(a.message)}</span><button class="btn btn-danger btn-sm" onclick="AdminApp.deleteAnnouncement('${a.id}')">&times;</button></div>
+      `).join('');
+      document.getElementById('adminFeaturedList').innerHTML = this.data.featured.map(f => `
+        <div class="row-item"><span><i class="fa-solid fa-star" style="color:#FBBF24"></i> ${this.esc(f.title)}</span><button class="btn btn-danger btn-sm" onclick="AdminApp.deleteFeatured('${f.id}')">&times;</button></div>
+      `).join('');
+      document.getElementById('adminReportsList').innerHTML = this.data.reports.length
+        ? this.data.reports.map(r => `
+          <div class="row-item">
+            <div>
+              <div style="font-weight:600">${this.esc(r.subject)} <span class="pill ${r.status==='resolved'?'pill-green':'pill-amber'}">${(r.status||'open').toUpperCase()}</span></div>
+              <div style="font-size:11.5px;color:var(--text-secondary)">${this.esc(r.details)} • By ${this.esc(r.user)}</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="AdminApp.resolveReport('${r.id}')">${r.status==='resolved'?'Reopen':'Mark Resolved'}</button>
+          </div>
+        `).join('')
+        : '<div style="color:var(--text-secondary);font-size:12.5px">No user reports submitted yet.</div>';
+
+      // Settings sync
+      document.getElementById('setAppName').value = this.data.settings.appName || '';
+      document.getElementById('setSupportEmail').value = this.data.settings.supportEmail || '';
+      document.getElementById('setMaintenance').checked = !!this.data.settings.maintenance;
+      document.getElementById('adsEnabledToggle').checked = !!this.data.settings.adsEnabled;
+      document.getElementById('aiDefaultCredits').value = this.data.settings.aiDefaultCredits || 0;
+    }
+  };
+
+  window.handleAndroidBack = function() {
+    AdminApp.openUserApp();
+    return true;
+  };
+
+  window.addEventListener('DOMContentLoaded', () => AdminApp.init());
+  </script>
+</body>
+</html>
